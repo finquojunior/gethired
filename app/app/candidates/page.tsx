@@ -113,6 +113,7 @@ export default async function CandidatesSearchPage({
           {results.map((r) => (
             <li key={r.id}>
               <Link
+                prefetch={false}
                 href={`/app/candidates/${r.id}`}
                 className="flex items-center justify-between px-5 py-3 hover:bg-muted/40"
               >

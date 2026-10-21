@@ -359,10 +359,12 @@ export default async function CandidatePage({
     const Icon = dir === 'prev' ? ChevronLeft : ChevronRight;
     const inner = dir === 'prev' ? (<><Icon data-icon="inline-start" />{label}</>) : (<>{label}<Icon data-icon="inline-end" /></>);
     return id ? (
-      // replace: stepping through profiles leaves one history entry, so browser Back returns to the list
-      <Link href={`/app/candidates/${id}?${navQs}`} replace className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+      // ponytail: plain <a>, not <Link>. In production builds Next 15.5's client router stalls 5–28s (or
+      // forever) on this same-route, query-string hop even though the RSC response arrives in ~50ms.
+      // A full page load is reliable. Retry <Link> after a Next upgrade.
+      <a href={`/app/candidates/${id}?${navQs}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
         {inner}
-      </Link>
+      </a>
     ) : (
       <span aria-disabled className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'pointer-events-none opacity-40')}>{inner}</span>
     );
@@ -837,7 +839,7 @@ export default async function CandidatePage({
               <ul className="mt-3 space-y-1.5 text-sm">
                 {alsoApplied.map((x) => (
                   <li key={x.id}>
-                    <Link href={`/app/candidates/${x.id}`} className="text-primary underline">
+                    <Link prefetch={false} href={`/app/candidates/${x.id}`} className="text-primary underline">
                       {x.title}
                     </Link>
                     <span className="text-muted-foreground"> · {x.status}</span>

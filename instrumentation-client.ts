@@ -9,7 +9,7 @@ Sentry.init({
   // their own scripts into our pages; their crashes are not ours
   ignoreErrors: [/window\.webkit\.messageHandlers/, /sendDataToNative/, /ResizeObserver loop/],
   denyUrls: [/extensions\//i, /^chrome:\/\//i, /^safari-extension:\/\//i],
-  tracesSampleRate: 1.0, // low traffic; every apply/server-action request is worth a trace
+  tracesSampleRate: 0.1, // 1.0 cost real CPU on every request (Vercel Hobby CPU cap); errors are still captured at 100%
   replaysSessionSampleRate: 0,
   replaysOnErrorSampleRate: 1.0,
   integrations: [Sentry.replayIntegration({ maskAllText: true, blockAllMedia: true })],

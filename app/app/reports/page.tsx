@@ -521,7 +521,7 @@ export default async function ReportsPage() {
                   <li key={i} className="relative flex items-baseline justify-between gap-3 py-2 pl-5 text-sm">
                     <span className="absolute top-3.5 -left-[5px] size-2.5 rounded-full border-2 border-card bg-primary" />
                     <span className="min-w-0">
-                      <Link href={`/app/candidates/${ev.app_id}`} className="font-medium hover:underline">{ev.name}</Link>{' '}
+                      <Link prefetch={false} href={`/app/candidates/${ev.app_id}`} className="font-medium hover:underline">{ev.name}</Link>{' '}
                       <span className="text-muted-foreground">{ev.text}</span>
                     </span>
                     <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums">{fmtDateTime(ev.when)}</span>

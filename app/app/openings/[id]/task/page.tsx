@@ -341,7 +341,7 @@ export default async function TaskPage({
                           <input type="checkbox" name="appId" value={c.id} aria-label={`Select ${c.name}`} />
                         </TableCell>
                         <TableCell className="px-0">
-                          <Link href={`/app/candidates/${c.id}?o=${openingId}&task=${t.id}`} className="font-medium hover:underline">
+                          <Link prefetch={false} href={`/app/candidates/${c.id}?o=${openingId}&task=${t.id}`} className="font-medium hover:underline">
                             {c.name}
                           </Link>
                         </TableCell>
@@ -384,7 +384,7 @@ export default async function TaskPage({
                               {c.rating_count > 1 && <span className="ml-1 text-xs text-muted-foreground">({c.rating_count})</span>}
                             </>
                           ) : (
-                            <Link href={`/app/candidates/${c.id}#feedback`} className="text-xs text-primary underline">Score</Link>
+                            <Link prefetch={false} href={`/app/candidates/${c.id}#feedback`} className="text-xs text-primary underline">Score</Link>
                           )}
                         </TableCell>
                       </TableRow>

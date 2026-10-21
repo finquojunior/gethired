@@ -111,7 +111,7 @@ export default async function EmailsPage({ searchParams }: { searchParams: Promi
                 <p className="whitespace-pre-line">{e.body}</p>
                 {e.error && <p className="mt-2 text-destructive">error: {e.error}</p>}
                 <div className="mt-3 flex gap-3">
-                  <Link href={`/app/candidates/${e.application_id}`} className="text-primary underline">
+                  <Link prefetch={false} href={`/app/candidates/${e.application_id}`} className="text-primary underline">
                     {e.candidate}
                   </Link>
                   {e.status === 'failed' && (

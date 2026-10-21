@@ -109,7 +109,7 @@ export default async function InterviewsPage({
             {requests.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card px-4 py-3 ring-1 ring-amber/40">
                 <span>
-                  <Link href={`/app/candidates/${r.application_id}`} className="font-medium text-primary hover:underline">{r.candidate}</Link>
+                  <Link prefetch={false} href={`/app/candidates/${r.application_id}`} className="font-medium text-primary hover:underline">{r.candidate}</Link>
                   <span className="text-muted-foreground"> · {r.title} · {r.stage}</span>
                   <br />
                   <span className="text-muted-foreground">
@@ -152,7 +152,7 @@ export default async function InterviewsPage({
             {toClose.map((u) => (
               <li key={u.slot_id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
                 <span>
-                  <Link href={`/app/candidates/${u.id}`} className="font-medium text-primary hover:underline">{u.candidate}</Link>
+                  <Link prefetch={false} href={`/app/candidates/${u.id}`} className="font-medium text-primary hover:underline">{u.candidate}</Link>
                   <span className="text-muted-foreground"> · {u.title} · {u.stage} · {fmtDateTime(u.starts_at)} · {u.interviewer}</span>
                 </span>
                 <span className="flex items-center gap-2">
@@ -185,7 +185,7 @@ export default async function InterviewsPage({
           {upcoming.map((u, i) => (
             <li key={i} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
               <span>
-                <Link href={`/app/candidates/${u.id}`} className="font-medium text-primary hover:underline">
+                <Link prefetch={false} href={`/app/candidates/${u.id}`} className="font-medium text-primary hover:underline">
                   {u.candidate}
                 </Link>
                 <span className="text-muted-foreground"> · {u.title} · {u.stage}</span>

@@ -187,7 +187,7 @@ export default async function SlotsPage({
                     return (
                     <TableRow key={w.id}>
                       <TableCell className="px-4">
-                        <Link href={`/app/candidates/${w.id}`} className="text-primary underline">{w.name}</Link>
+                        <Link prefetch={false} href={`/app/candidates/${w.id}`} className="text-primary underline">{w.name}</Link>
                         <span className="text-muted-foreground"> · {w.email}</span>
                       </TableCell>
                       <TableCell className="px-4">{w.stage}</TableCell>
@@ -309,7 +309,7 @@ export default async function SlotsPage({
               <TableCell className="px-4">
                 {s.candidate_id ? (
                   <>
-                    <Link href={`/app/candidates/${s.candidate_id}`} className="text-primary underline">
+                    <Link prefetch={false} href={`/app/candidates/${s.candidate_id}`} className="text-primary underline">
                       {s.candidate}
                     </Link>
                     {s.completed_at

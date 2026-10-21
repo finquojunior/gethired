@@ -110,7 +110,7 @@ export default function BoardView({
                   onDragStart={(e) => e.dataTransfer.setData('text/plain', String(c.id))}
                   className="cursor-grab rounded-lg bg-card p-3 text-sm shadow-xs ring-1 ring-foreground/10 active:cursor-grabbing"
                 >
-                  <Link href={`/app/candidates/${c.id}?${ctxQs}`} className="font-medium hover:underline">
+                  <Link prefetch={false} href={`/app/candidates/${c.id}?${ctxQs}`} className="font-medium hover:underline">
                     {c.name}
                   </Link>
                   <div className="mt-0.5 flex justify-between text-xs text-muted-foreground">

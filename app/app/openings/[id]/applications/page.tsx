@@ -303,6 +303,7 @@ export default async function ApplicationsPage({
                 </TableCell>
                 <TableCell className="p-0">
                   <Link
+                    prefetch={false}
                     href={`/app/candidates/${a.id}?${ctxQs}`}
                     className="block px-4 py-3"
                     title="Open candidate profile"

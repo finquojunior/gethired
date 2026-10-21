@@ -149,7 +149,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <li className="flex items-center gap-3">
       <InitialsAvatar name={name} />
       <div className="min-w-0 flex-1">
-        <Link href={`/app/candidates/${id}`} className="block truncate text-sm font-medium hover:underline">{name}</Link>
+        <Link prefetch={false} href={`/app/candidates/${id}`} className="block truncate text-sm font-medium hover:underline">{name}</Link>
         <p className="truncate text-xs text-muted-foreground">{sub}</p>
       </div>
       {meta && <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums">{meta}</span>}
@@ -204,7 +204,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       {fmtSlot(i.starts_at)}
                     </span>
                     <div className="min-w-0">
-                      <Link href={`/app/candidates/${i.id}`} className="block truncate text-sm font-medium hover:underline">{i.name}</Link>
+                      <Link prefetch={false} href={`/app/candidates/${i.id}`} className="block truncate text-sm font-medium hover:underline">{i.name}</Link>
                       <p className="truncate text-xs text-muted-foreground">{i.title} · with {i.interviewer}</p>
                     </div>
                   </li>
