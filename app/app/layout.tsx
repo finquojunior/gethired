@@ -3,7 +3,7 @@ import { LogOut } from 'lucide-react';
 import { currentUser, isStaff } from '@/lib/auth';
 import AppNav, { type NavItem } from '@/components/AppNav';
 import RememberPage from '@/components/RememberPage';
-import { Button } from '@/components/ui/button';
+import InitialsAvatar from '@/components/InitialsAvatar';
 import HoverSidebar from '@/components/HoverSidebar';
 import {
   SidebarContent,
@@ -12,6 +12,9 @@ import {
   SidebarGroupContent,
   SidebarHeader,
   SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
@@ -51,16 +54,26 @@ export default async function InternalLayout({ children }: { children: React.Rea
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter className="px-2 py-4">
-          <div className="px-2 text-xs whitespace-nowrap text-sidebar-foreground/70 transition-opacity duration-300 group-data-[collapsible=icon]:opacity-0">
-            <div className="truncate font-medium text-sidebar-foreground">{user.name}</div>
-            <div>{ROLE_LABEL[user.role] ?? user.role}</div>
-          </div>
-          <form method="post" action="/api/logout">
-            <Button type="submit" variant="outline" size="sm" className="mt-1 w-full justify-start overflow-hidden border-sidebar-border bg-transparent text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
-              <LogOut data-icon="inline-start" />
-              Sign out
-            </Button>
-          </form>
+          {/* shadcn nav-user pattern: initials avatar stays visible on the rail, text clips with the button */}
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <div className="flex h-12 items-center gap-2 overflow-hidden rounded-md text-sm group-data-[collapsible=icon]:size-8!">
+                <InitialsAvatar name={user.name} className="bg-sidebar-accent text-sidebar-accent-foreground" />
+                <span className="grid min-w-0 flex-1 leading-tight">
+                  <span className="truncate font-medium text-sidebar-foreground">{user.name}</span>
+                  <span className="truncate text-xs text-sidebar-foreground/70">{ROLE_LABEL[user.role] ?? user.role}</span>
+                </span>
+              </div>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <form method="post" action="/api/logout">
+                <SidebarMenuButton render={<button type="submit" />} className="text-sidebar-foreground/80">
+                  <LogOut />
+                  <span>Sign out</span>
+                </SidebarMenuButton>
+              </form>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarFooter>
       </HoverSidebar>
       <SidebarInset>

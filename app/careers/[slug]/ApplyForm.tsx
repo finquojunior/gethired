@@ -173,7 +173,12 @@ export default function ApplyForm({
       fd.set('answers', JSON.stringify(answers));
       fd.set('consent', consented ? '1' : '');
       // ad-source tracking: pass along any utm_* params from the landing URL
-      fd.set('utm', JSON.stringify(Object.fromEntries(new URLSearchParams(window.location.search))));
+      // plus the referring site, so untagged links (LinkedIn posts, Google) aren't all "direct"
+      const ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '';
+      fd.set('utm', JSON.stringify({
+        ...Object.fromEntries(new URLSearchParams(window.location.search)),
+        ...(ref && ref !== window.location.hostname.replace(/^www\./, '') ? { referrer: ref } : {}),
+      }));
       const res = await fetch(`/careers/${slug}/apply`, { method: 'POST', body: fd });
       if (res.ok) {
         const body = (await res.json().catch(() => ({}))) as { portal_url?: string };

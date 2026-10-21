@@ -9,7 +9,7 @@ import { saveUpload } from '@/lib/storage';
 import { RESUME_EXTS, RESUME_MAX_BYTES, uploadedPathRe } from '@/lib/uploads';
 import { computeMaxScore, computeScore, validateAnswers, type FormSchema } from '@/lib/form-schema';
 
-const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'referrer'];
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: string }> }) {
   const { slug } = await ctx.params;

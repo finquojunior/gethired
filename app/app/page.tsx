@@ -4,8 +4,14 @@ import { currentUser, openingScope, scopeSql } from '@/lib/auth';
 import Toaster from '@/components/Toaster';
 import { fmtDay, fmtSlot } from '@/lib/tz';
 import ContinueChip from '@/components/ContinueChip';
+import { ArrowRight, Award, CalendarClock, Handshake, MailWarning, Users } from 'lucide-react';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import StatCard from '@/components/StatCard';
+import InitialsAvatar from '@/components/InitialsAvatar';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Dashboard' };
@@ -133,7 +139,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     funnelByOpening.get(f.opening_id)!.stages.push({ stage: f.stage, count: f.count });
   }
 
-  const sectionTitle = 'font-display text-lg font-semibold';
+  const maxNew = Math.max(1, ...newApps.map((n) => n.count));
+  const totalNew = newApps.reduce((a, n) => a + n.count, 0);
+  const title = 'font-display text-base font-semibold';
+  const empty = 'py-6 text-center text-sm text-muted-foreground';
+
+  // avatar + name + one muted line + right-aligned meta — the shadcn "recent sales" row
+  const Person = ({ id, name, sub, meta }: { id: number; name: string; sub: string; meta?: React.ReactNode }) => (
+    <li className="flex items-center gap-3">
+      <InitialsAvatar name={name} />
+      <div className="min-w-0 flex-1">
+        <Link href={`/app/candidates/${id}`} className="block truncate text-sm font-medium hover:underline">{name}</Link>
+        <p className="truncate text-xs text-muted-foreground">{sub}</p>
+      </div>
+      {meta && <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums">{meta}</span>}
+    </li>
+  );
+
   return (
     <div>
       <Toaster
@@ -141,49 +163,59 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         cleanParams={['e']}
       />
       <h1 className="track font-display text-3xl font-bold">Dashboard</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{fmtDay(new Date())} · what needs you today.</p>
       <ContinueChip />
 
-      <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-        {[
-          { label: 'Active candidates', value: stats.active },
-          { label: 'Interviews next 7 days', value: stats.interviews7 },
-          { label: 'At offer stage', value: stats.offers },
-          { label: 'Hired (30 days)', value: stats.hired30 },
-        ].map((s) => (
-          <Card key={s.label}>
-            <CardContent>
-              <div className="font-display text-3xl font-semibold text-primary tabular-nums">{s.value}</div>
-              <CardDescription className="mt-1 text-xs">{s.label}</CardDescription>
-            </CardContent>
-          </Card>
-        ))}
+      {outbox.pending > 0 && (
+        <Alert className="mt-6 border-amber/40">
+          <MailWarning className="text-amber" />
+          <AlertTitle>{outbox.pending} email{outbox.pending === 1 ? '' : 's'} waiting or failed</AlertTitle>
+          <AlertDescription>Candidates haven&apos;t received these yet.</AlertDescription>
+          <AlertAction>
+            <Button size="sm" variant="outline" nativeButton={false} render={<Link href="/app/emails" />}>View outbox</Button>
+          </AlertAction>
+        </Alert>
+      )}
+
+      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard label="Active candidates" value={stats.active} icon={Users} note={`${totalNew} new in the last 7 days`} />
+        <StatCard label="Interviews, next 7 days" value={stats.interviews7} icon={CalendarClock} note={`${interviews.length} in the next 24h`} />
+        <StatCard label="At offer stage" value={stats.offers} icon={Handshake} note="Active, in an offer stage" />
+        <StatCard label="Hired, 30 days" value={stats.hired30} icon={Award} note="Marked hired this month" />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card>
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className={sectionTitle}>Interviews in the next 24h</CardTitle>
+            <CardTitle className={title}>Interviews in the next 24h</CardTitle>
+            <CardDescription>Active candidates only.</CardDescription>
+            <CardAction>
+              <Button size="sm" variant="ghost" nativeButton={false} render={<Link href="/app/interviews" />}>All interviews <ArrowRight data-icon="inline-end" /></Button>
+            </CardAction>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2 text-sm">
-              {interviews.map((i) => (
-                <li key={`${i.id}-${i.starts_at.getTime()}`} className="flex items-baseline justify-between gap-4">
-                  <div className="min-w-0">
-                    <Link href={`/app/candidates/${i.id}`} className="block truncate font-medium hover:underline">
-                      {i.name}
-                    </Link>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {i.title} · with {i.interviewer}
-                    </p>
-                  </div>
-                  <span className="shrink-0 whitespace-nowrap text-muted-foreground tabular-nums">{fmtSlot(i.starts_at)}</span>
-                </li>
-              ))}
-              {interviews.length === 0 && <li className="text-muted-foreground">No interviews scheduled.</li>}
-            </ul>
+            {interviews.length === 0 ? (
+              <p className={empty}>No interviews scheduled.</p>
+            ) : (
+              <ul className="divide-y">
+                {interviews.map((i) => (
+                  <li key={`${i.id}-${i.starts_at.getTime()}`} className="flex items-center gap-4 py-2.5 first:pt-0 last:pb-0">
+                    <span className="w-28 shrink-0 rounded-md bg-secondary px-2 py-1 text-center text-xs font-medium text-secondary-foreground tabular-nums">
+                      {fmtSlot(i.starts_at)}
+                    </span>
+                    <div className="min-w-0">
+                      <Link href={`/app/candidates/${i.id}`} className="block truncate text-sm font-medium hover:underline">{i.name}</Link>
+                      <p className="truncate text-xs text-muted-foreground">{i.title} · with {i.interviewer}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
             {toCloseCount > 0 && (
-              <p className="mt-3 text-xs text-muted-foreground">
-                <Link href="/app/interviews" className="text-primary underline">{toCloseCount} held interview{toCloseCount === 1 ? '' : 's'} to close out</Link>
+              <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
+                <Link href="/app/interviews" className="font-medium text-primary hover:underline">
+                  {toCloseCount} held interview{toCloseCount === 1 ? '' : 's'} to close out →
+                </Link>
               </p>
             )}
           </CardContent>
@@ -191,130 +223,130 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
         <Card>
           <CardHeader>
-            <CardTitle className={sectionTitle}>New applications (7 days)</CardTitle>
+            <CardTitle className={title}>New applications</CardTitle>
+            <CardDescription>Last 7 days, by opening.</CardDescription>
+            <CardAction><Badge variant="secondary" className="tabular-nums">{totalNew}</Badge></CardAction>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2 text-sm">
-              {newApps.map((n) => (
-                <li key={n.opening_id} className="flex justify-between gap-4">
-                  <Link href={`/app/openings/${n.opening_id}/applications`} className="min-w-0 truncate hover:underline">
-                    {n.title}
-                  </Link>
-                  <span className="shrink-0 font-medium tabular-nums">{n.count}</span>
-                </li>
-              ))}
-              {newApps.length === 0 && <li className="text-muted-foreground">No new applications this week.</li>}
-            </ul>
+            {newApps.length === 0 ? (
+              <p className={empty}>No new applications this week.</p>
+            ) : (
+              <ul className="space-y-3">
+                {newApps.map((n) => (
+                  <li key={n.opening_id} className="text-sm">
+                    <div className="flex justify-between gap-4">
+                      <Link href={`/app/openings/${n.opening_id}/applications`} className="min-w-0 truncate hover:underline">{n.title}</Link>
+                      <span className="shrink-0 font-medium tabular-nums">{n.count}</span>
+                    </div>
+                    <div className="mt-1 h-1.5 rounded-full bg-secondary">
+                      <div className="h-full rounded-full bg-primary" style={{ width: `${(n.count / maxNew) * 100}%` }} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className={sectionTitle}>Waiting on feedback</CardTitle>
+            <CardTitle className={title}>Waiting on feedback</CardTitle>
+            <CardDescription>Interviewed, no scorecard yet.</CardDescription>
+            {pendingFeedback.length > 0 && <CardAction><Badge variant="secondary" className="tabular-nums">{pendingFeedback.length}</Badge></CardAction>}
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2 text-sm">
-              {pendingFeedback.map((f) => (
-                <li key={f.id} className="min-w-0">
-                  <Link href={`/app/candidates/${f.id}`} className="block truncate font-medium hover:underline">
-                    {f.name}
-                  </Link>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {f.title} · interviewed {fmtSlot(f.starts_at)} · {f.interviewer}
-                  </p>
-                </li>
-              ))}
-              {pendingFeedback.length === 0 && <li className="text-muted-foreground">All caught up.</li>}
-            </ul>
+            {pendingFeedback.length === 0 ? (
+              <p className={empty}>All caught up.</p>
+            ) : (
+              <ul className="space-y-3">
+                {pendingFeedback.map((f) => (
+                  <Person key={f.id} id={f.id} name={f.name} sub={`${f.title} · ${f.interviewer}`} meta={fmtDay(f.starts_at)} />
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className={sectionTitle}>Task stage</CardTitle>
+            <CardTitle className={title}>Stuck for 14+ days</CardTitle>
+            <CardDescription>No stage movement.</CardDescription>
+            {stale.length > 0 && <CardAction><Badge variant="secondary" className="tabular-nums">{stale.length}</Badge></CardAction>}
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2 text-sm">
-              {taskRound.map((t) => (
-                <li key={t.opening_id} className="flex justify-between gap-4">
-                  <Link href={`/app/openings/${t.opening_id}/task`} className="min-w-0 truncate hover:underline">
-                    {t.title}
-                  </Link>
-                  <span className="shrink-0 whitespace-nowrap tabular-nums">
-                    <span className="font-medium text-primary">{t.submitted} submitted</span>
-                    <span className="text-muted-foreground"> · {t.in_stage - t.submitted} awaiting</span>
-                  </span>
-                </li>
-              ))}
-              {taskRound.length === 0 && <li className="text-muted-foreground">Nobody in a task stage.</li>}
-            </ul>
+            {stale.length === 0 ? (
+              <p className={empty}>Nobody stuck — pipeline is moving.</p>
+            ) : (
+              <ul className="space-y-3">
+                {stale.map((s) => (
+                  <Person key={s.id} id={s.id} name={s.name} sub={`${s.title} · ${s.stage ?? '—'}`} meta={`since ${fmtDay(s.last_move)}`} />
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className={sectionTitle}>Stuck for 14+ days</CardTitle>
-            <CardDescription>Active candidates with no stage movement.</CardDescription>
+            <CardTitle className={title}>Task stage</CardTitle>
+            <CardDescription>Submitted vs. still awaiting.</CardDescription>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2 text-sm">
-              {stale.map((s) => (
-                <li key={s.id} className="flex items-baseline justify-between gap-4">
-                  <div className="min-w-0">
-                    <Link href={`/app/candidates/${s.id}`} className="block truncate font-medium hover:underline">
-                      {s.name}
-                    </Link>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {s.title} · {s.stage ?? '—'}
-                    </p>
-                  </div>
-                  <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground tabular-nums">since {fmtDay(s.last_move)}</span>
-                </li>
-              ))}
-              {stale.length === 0 && <li className="text-muted-foreground">Nobody stuck — pipeline is moving.</li>}
-            </ul>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className={sectionTitle}>Email outbox</CardTitle>
-            <CardAction>
-              <Link href="/app/emails" className="text-sm text-primary underline">View outbox</Link>
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm">
-              {outbox.pending > 0 ? (
-                <span className="font-medium text-amber">{outbox.pending} email(s) waiting or failed</span>
-              ) : (
-                <span className="text-muted-foreground">Nothing queued.</span>
-              )}
-            </p>
+            {taskRound.length === 0 ? (
+              <p className={empty}>Nobody in a task stage.</p>
+            ) : (
+              <ul className="space-y-3">
+                {taskRound.map((t) => (
+                  <li key={t.opening_id} className="text-sm">
+                    <div className="flex justify-between gap-4">
+                      <Link href={`/app/openings/${t.opening_id}/task`} className="min-w-0 truncate hover:underline">{t.title}</Link>
+                      <span className="shrink-0 text-xs whitespace-nowrap tabular-nums">
+                        <span className="font-medium text-primary">{t.submitted}</span>
+                        <span className="text-muted-foreground"> / {t.in_stage} submitted</span>
+                      </span>
+                    </div>
+                    <div className="mt-1 h-1.5 rounded-full bg-secondary">
+                      <div className="h-full rounded-full bg-primary" style={{ width: `${(t.submitted / Math.max(1, t.in_stage)) * 100}%` }} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
       </div>
 
-      <section className="mt-8">
-        <h2 className={sectionTitle}>Open pipelines</h2>
+      <section className="mt-10">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="font-display text-lg font-semibold">Open pipelines</h2>
+          <Link href="/app/openings" className="text-sm text-muted-foreground hover:text-foreground">All openings →</Link>
+        </div>
         <div className="mt-3 grid gap-4 lg:grid-cols-2">
-          {[...funnelByOpening.entries()].map(([id, f]) => (
-            <Link key={id} href={`/app/openings/${id}/applications`} className="rounded-xl">
-              <Card className="h-full transition-shadow hover:ring-primary/50">
-                <CardContent>
-                  <div className="font-medium">{f.title}</div>
-                  <div className="mt-2 flex gap-1">
-                    {f.stages.map((s) => (
-                      <div key={s.stage} className="min-w-0 flex-1 text-center" title={s.stage}>
-                        <div className="rounded bg-secondary py-1 text-sm font-semibold text-secondary-foreground tabular-nums">{s.count}</div>
-                        <div className="mt-1 text-[11px] leading-tight text-balance break-words text-muted-foreground">{s.stage}</div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
+          {[...funnelByOpening.entries()].map(([id, f]) => {
+            const total = f.stages.reduce((a, s) => a + s.count, 0);
+            return (
+              <Link key={id} href={`/app/openings/${id}/applications`} className="rounded-xl">
+                <Card className="h-full transition-shadow hover:ring-primary/50">
+                  <CardHeader>
+                    <CardTitle className="truncate text-sm font-medium">{f.title}</CardTitle>
+                    <CardAction><Badge variant="secondary" className="tabular-nums">{total} active</Badge></CardAction>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex gap-1">
+                      {f.stages.map((s) => (
+                        <div key={s.stage} className="min-w-0 flex-1 text-center" title={s.stage}>
+                          <div className={`rounded-md py-1.5 text-sm font-semibold tabular-nums ${s.count ? 'bg-secondary text-secondary-foreground' : 'bg-muted/60 text-muted-foreground'}`}>
+                            {s.count}
+                          </div>
+                          <div className="mt-1 text-[11px] leading-tight text-balance break-words text-muted-foreground">{s.stage}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            );
+          })}
           {funnelByOpening.size === 0 && (
             <Empty className="lg:col-span-2">
               <EmptyHeader>
