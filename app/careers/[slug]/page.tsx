@@ -12,7 +12,12 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
-export const revalidate = 60; // ad-burst traffic hits cache, not Postgres
+export const revalidate = 900; // ad-burst traffic hits cache, not Postgres; edits revalidate instantly (openings/actions.ts)
+// Without this, Next 15 renders a [slug] route on every request and ignores `revalidate`.
+// An empty list builds each job page on its first visit, then serves it from cache.
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

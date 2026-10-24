@@ -142,7 +142,7 @@ export async function updateOpening(formData: FormData) {
     ]
   );
   await audit(user.id, 'update', 'opening', id, { status });
-  revalidatePath('/careers');
+  revalidatePath('/careers', 'layout'); // listing + every /careers/[slug] page
 
   // back to actively hiring: candidates parked on hold while the opening was
   // passive join the pipeline and are told (with a way to withdraw)
@@ -206,7 +206,7 @@ export async function publishForm(openingId: number, schema: FormSchema): Promis
   await audit(user.id, 'publish_form', 'opening', openingId, { version });
   revalidatePath(`/app/openings/${openingId}/form`);
   revalidatePath(`/app/openings/${openingId}`);
-  revalidatePath('/careers');
+  revalidatePath('/careers', 'layout'); // listing + every /careers/[slug] page
   return { version };
 }
 
@@ -273,7 +273,7 @@ export async function deleteOpeningData(formData: FormData) {
     candidates,
     files: files.length,
   });
-  revalidatePath('/careers');
+  revalidatePath('/careers', 'layout'); // listing + every /careers/[slug] page
   redirect('/app/openings?ok=deleted');
 }
 
