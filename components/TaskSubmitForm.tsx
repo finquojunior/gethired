@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { submitForm } from '@/lib/utils';
 
 type Requirement = {
   id: string;
@@ -82,7 +83,7 @@ export default function TaskSubmitForm({
       setBusy(true);
       setTimeout(() => {
         passthrough.current = true;
-        el.requestSubmit();
+        submitForm(el);
       }, 0);
       return;
     }
@@ -112,7 +113,7 @@ export default function TaskSubmitForm({
         it.fileEl!.value = '';
       }
       passthrough.current = true;
-      el.requestSubmit();
+      submitForm(el);
     } catch (err) {
       setError(`"${current}": ${uploadErrorText(err)}`);
     } finally {

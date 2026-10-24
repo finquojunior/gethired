@@ -7,6 +7,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { toast } from '@/components/Toaster';
 import { PROGRESS_EVENT } from '@/lib/batch-action';
+import { submitForm } from '@/lib/utils';
 
 type Variant = NonNullable<VariantProps<typeof buttonVariants>['variant']>;
 type Size = NonNullable<VariantProps<typeof buttonVariants>['size']>;
@@ -58,6 +59,7 @@ export default function SubmitButton({
   // ($ACTION_ID_…), so the name check above can't identify it; remember the
   // click instead and keep name/value off the DOM to avoid a hydration warning.
   const clicked = useRef(false);
+  const confirmed = useRef(false); // set while onConfirm re-clicks the button (submitForm fallback)
   const ownAction = typeof props.formAction === 'function';
   const domProps = ownAction ? { ...props, name: undefined, value: undefined } : props;
   const isMine = mine || clicked.current;
@@ -104,7 +106,7 @@ export default function SubmitButton({
         disabled={pending || disabled}
         onClick={(e) => {
           clicked.current = true;
-          if (confirmText) {
+          if (confirmText && !confirmed.current) {
             const el = e.currentTarget;
             const form = el.form;
             const n = (form ? new FormData(form).getAll('appId').length : 0) || 1; // forms without appId confirm as one
@@ -135,7 +137,9 @@ export default function SubmitButton({
             const el = confirm?.el;
             clicked.current = true;
             // requestSubmit with the button as submitter keeps its name/value in the FormData
-            if (el?.form) el.form.requestSubmit(el);
+            confirmed.current = true;
+            if (el?.form) submitForm(el.form, el);
+            confirmed.current = false;
           }}
         />
       )}

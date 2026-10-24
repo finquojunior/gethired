@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { assigneeTint, type Person } from '@/lib/assignee';
+import { submitForm } from '@/lib/utils';
 
 /**
  * "Assign" for a bulkPipeline form: opens the list of people who can own
@@ -24,7 +25,7 @@ export default function AssignMenu({ people }: { people: Person[] }) {
   const pick = (id: string) => {
     if (input.current) input.current.value = id;
     // requestSubmit with the hidden button as submitter carries intent=assign
-    submit.current?.form?.requestSubmit(submit.current);
+    if (submit.current?.form) submitForm(submit.current.form, submit.current);
   };
   return (
     <>

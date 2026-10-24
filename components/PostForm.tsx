@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { toast } from '@/components/Toaster';
+import { submitForm } from '@/lib/utils';
 
 // Plain-POST form that flips its buttons to a pending label on submit, so
 // candidates see something happening while the request is in flight.
@@ -73,7 +74,7 @@ export default function PostForm({
             confirmed.current = true;
             const el = submitter.current;
             const form = el instanceof HTMLButtonElement ? el.form : null;
-            if (form) form.requestSubmit(el as HTMLButtonElement);
+            if (form) submitForm(form, el as HTMLButtonElement);
           }}
         />
       )}

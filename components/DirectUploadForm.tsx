@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { uploadErrorText } from '@/lib/uploads';
+import { submitForm } from '@/lib/utils';
 
 // Form wrapper that, when direct uploads are enabled, intercepts submit,
 // uploads the chosen file straight to Supabase Storage via a signed URL from
@@ -59,7 +60,7 @@ export default function DirectUploadForm({ direct, signUrl, fileField, maxBytes,
       input!.value = ''; // bytes are already in storage — don't post them again
       input!.required = false;
       passthrough.current = true;
-      el.requestSubmit();
+      submitForm(el);
     } catch (err) {
       setError(uploadErrorText(err));
     } finally {
