@@ -61,6 +61,42 @@ export async function createSession(userId: string): Promise<void> {
   });
 }
 
+// --- passkeys -----------------------------------------------------------------
+// The WebAuthn challenge rides in a short-lived signed cookie, so no challenge
+// table. RP id/origin come from the request host: a passkey only works on the
+// domain it was created on.
+
+const CHALLENGE_COOKIE = 'gh_webauthn';
+
+export function webauthnRp(headers: Headers): { rpID: string; origin: string } {
+  const host = headers.get('x-forwarded-host') ?? headers.get('host') ?? 'localhost';
+  const proto = headers.get('x-forwarded-proto') ?? (process.env.NODE_ENV === 'production' ? 'https' : 'http');
+  return { rpID: host.split(':')[0], origin: `${proto}://${host}` };
+}
+
+export async function setWebauthnChallenge(challenge: string): Promise<void> {
+  const payload = `${challenge}.${Date.now() + 5 * 60_000}`;
+  (await cookies()).set(CHALLENGE_COOKIE, `${payload}.${sign(`webauthn:${payload}`)}`, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    path: '/api/passkey',
+    maxAge: 5 * 60,
+  });
+}
+
+/** One-shot: returns the pending challenge (if valid and unexpired) and clears it. */
+export async function takeWebauthnChallenge(): Promise<string | null> {
+  const jar = await cookies();
+  const value = jar.get(CHALLENGE_COOKIE)?.value;
+  jar.delete({ name: CHALLENGE_COOKIE, path: '/api/passkey' });
+  const [challenge, expiry, sig] = value?.split('.') ?? [];
+  if (!challenge || !expiry || !sig || Number(expiry) < Date.now()) return null;
+  const expected = sign(`webauthn:${challenge}.${expiry}`);
+  if (sig.length !== expected.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+  return challenge;
+}
+
 export async function destroySession(): Promise<void> {
   (await cookies()).delete(SESSION_COOKIE);
 }

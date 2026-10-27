@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import PasskeyButton from '@/components/PasskeyButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,6 +48,14 @@ export default async function LoginPage({
               <Button type="submit" size="lg" className="w-full">Sign in</Button>
             </FieldGroup>
           </form>
+          <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            or
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <PasskeyButton mode="login" variant="outline" size="lg" className="w-full">
+            Sign in with a passkey
+          </PasskeyButton>
         </CardContent>
         <CardFooter>
           <p className="w-full text-center text-xs text-muted-foreground">

@@ -98,6 +98,8 @@ export async function resetPassword(formData: FormData) {
     [userId, hashPassword(password), Date.now()]
   );
   if (!rowCount) back(undefined, 'invalid');
+  // a reset means "lock everyone else out": their passkeys go too
+  await q(`delete from public.passkeys where user_id = $1`, [userId]);
   await audit(admin.id, 'reset_password', 'profile', userId);
   // that signed out every session of theirs, including this one if it was the admin's own
   if (userId === admin.id) await createSession(admin.id);

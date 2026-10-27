@@ -57,13 +57,13 @@ export default async function InternalLayout({ children }: { children: React.Rea
           {/* shadcn nav-user pattern: initials avatar stays visible on the rail, text clips with the button */}
           <SidebarMenu>
             <SidebarMenuItem>
-              <div className="flex h-12 items-center gap-2 overflow-hidden rounded-md text-sm group-data-[collapsible=icon]:size-8!">
+              <Link href="/app/account" title="Your account and passkeys" className="flex h-12 items-center gap-2 overflow-hidden rounded-md text-sm hover:bg-sidebar-accent/60 group-data-[collapsible=icon]:size-8!">
                 <InitialsAvatar name={user.name} className="bg-sidebar-accent text-sidebar-accent-foreground" />
                 <span className="grid min-w-0 flex-1 leading-tight">
                   <span className="truncate font-medium text-sidebar-foreground">{user.name}</span>
                   <span className="truncate text-xs text-sidebar-foreground/70">{ROLE_LABEL[user.role] ?? user.role}</span>
                 </span>
-              </div>
+              </Link>
             </SidebarMenuItem>
             <SidebarMenuItem>
               <form method="post" action="/api/logout">

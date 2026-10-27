@@ -26,5 +26,7 @@ export async function POST(req: NextRequest) {
   }
   await createSession(user.id);
   await audit(user.id, 'login', 'profile', user.id, { ip });
-  return NextResponse.redirect(new URL('/app', req.url), 303);
+  // no passkey yet: offer to add one on this device (skippable)
+  const { rowCount } = await q(`select 1 from public.passkeys where user_id = $1 limit 1`, [user.id]);
+  return NextResponse.redirect(new URL(rowCount ? '/app' : '/app/account?setup=1', req.url), 303);
 }
